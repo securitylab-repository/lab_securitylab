@@ -1,11 +1,28 @@
 {
-  "name": "TP1 radare2",
+  "name": "TP1 radare2 + IDA",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
   },
   "remoteUser": "etudiant",
-  "postCreateCommand": "mkdir -p lab && cp -n /home/etudiant/lab/* lab/ && cd lab && sha256sum -c SHA256SUMS",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "password": "noPassword",
+      "webPort": "6080",
+      "vncPort": "5901"
+    }
+  },
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "Bureau (noVNC)",
+      "onAutoForward": "silent"
+    }
+  },
+  "containerEnv": {
+    "IDA_DIR": "/home/etudiant/ida"
+  },
+  "postCreateCommand": "mkdir -p lab && cp -n /home/etudiant/lab/* lab/ && (cd lab && sha256sum -c SHA256SUMS) && bash ida/setup-ida.sh",
   "customizations": {
     "vscode": {
       "extensions": ["yzhang.markdown-all-in-one"]

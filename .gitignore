@@ -1,2 +1,4 @@
 *.tar.gz
 lab/
+ida/license/*.hexlic
+ida/license/*.key

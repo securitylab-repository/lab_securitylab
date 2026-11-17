@@ -18,6 +18,16 @@ RUN curl -fsSL -o /tmp/radare2.deb \
     && apt-get install -y --no-install-recommends /tmp/radare2.deb \
     && rm -rf /var/lib/apt/lists/* /tmp/radare2.deb
 
+# Bibliothèques demandées par l'interface Qt d'IDA (l'installation d'IDA se fait
+# au démarrage du Codespace, voir ida/setup-ida.sh : rien d'IDA dans l'image)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 libdbus-1-3 libfontconfig1 libglib2.0-0t64 libsecret-1-0 \
+        libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+        libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+        libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 \
+        libpython3.13 \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN useradd -m -s /bin/bash etudiant
 
 # Sources des programmes du TP et guide
