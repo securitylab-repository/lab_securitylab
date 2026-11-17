@@ -26,7 +26,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
         libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
         libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 \
-        libpython3.13 \
+        libpython3.13 libopengl0 libglx0 libegl1 libxkbcommon0 libxi6 \
+        libxrender1 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libxcb-glx0 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -m -s /bin/bash etudiant \
