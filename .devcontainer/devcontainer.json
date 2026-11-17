@@ -1,0 +1,14 @@
+{
+  "name": "TP1 radare2",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "remoteUser": "etudiant",
+  "postCreateCommand": "mkdir -p lab && cp -n /home/etudiant/lab/* lab/ && cd lab && sha256sum -c SHA256SUMS",
+  "customizations": {
+    "vscode": {
+      "extensions": ["yzhang.markdown-all-in-one"]
+    }
+  }
+}
