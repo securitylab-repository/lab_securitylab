@@ -15,7 +15,7 @@ Les binaires sont des exécutables Windows. Tu peux les analyser, pas les lancer
 
 ## Travail à faire
 
-Le sujet est dans `TP1-radare2.md`. Réponds dans les fichiers du dossier `rendu/` :
+Le sujet est dans `TP1-radare2.pdf` (version Markdown : `TP1-radare2.md`). Réponds dans les fichiers du dossier `rendu/` :
 
 - `partie-a.md`, `partie-b.md`, `partie-c.md`, `partie-d.md`
 
