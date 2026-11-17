@@ -22,7 +22,11 @@ else
     if [ -z "$INSTALLER" ] && [ -n "${IDA_INSTALLER_URL:-}" ]; then
         say "Téléchargement de l'installateur."
         INSTALLER="/tmp/ida-installer.run"
-        curl -fsSL -o "$INSTALLER" "$IDA_INSTALLER_URL" || { say "Échec du téléchargement."; INSTALLER=""; }
+        curl -fsSL -A "Mozilla/5.0" -o "$INSTALLER" "$IDA_INSTALLER_URL" || { say "Échec du téléchargement (lien refusé ?)."; INSTALLER=""; }
+        if [ -n "$INSTALLER" ] && head -c 512 "$INSTALLER" | grep -qi "<html"; then
+            say "Le lien renvoie une page web, pas l'installateur (lien de partage non direct)."
+            INSTALLER=""
+        fi
     fi
     if [ -z "$INSTALLER" ]; then
         say "Aucun installateur trouvé (ida/*.run ou secret IDA_INSTALLER_URL). IDA non installé."
