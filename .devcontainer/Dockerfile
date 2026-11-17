@@ -7,6 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Compilateur croisé MinGW (binaires PE, comme dans le chapitre) et outils de base
 RUN apt-get update && apt-get install -y --no-install-recommends \
         gcc-mingw-w64-x86-64 binutils file xxd less nano ca-certificates curl \
+        sudo procps iproute2 \
     && rm -rf /var/lib/apt/lists/*
 
 # radare2 6.2.4, depuis la release officielle GitHub, avec vérification de l'empreinte
@@ -28,7 +29,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libpython3.13 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN useradd -m -s /bin/bash etudiant
+RUN useradd -m -s /bin/bash etudiant \
+    && echo "etudiant ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/etudiant \
+    && chmod 0440 /etc/sudoers.d/etudiant
 
 # Sources des programmes du TP et guide
 COPY src/ /opt/lab-src/

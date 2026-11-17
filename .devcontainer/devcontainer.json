@@ -22,6 +22,7 @@
   "containerEnv": {
     "IDA_DIR": "/home/etudiant/ida"
   },
+  "postStartCommand": "pgrep -f websockify >/dev/null || (nohup sudo /usr/local/share/desktop-init.sh >/tmp/desktop-init.log 2>&1 &)",
   "postCreateCommand": "mkdir -p lab && cp -n /home/etudiant/lab/* lab/ && (cd lab && sha256sum -c SHA256SUMS) && bash ida/setup-ida.sh",
   "customizations": {
     "vscode": {
