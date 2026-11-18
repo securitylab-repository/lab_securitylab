@@ -1,4 +1,8 @@
-# TP1 : lire et rétro-analyser avec radare2
+# TP1 radare2 et TP heap overflow
+
+Ce dépôt contient deux TP indépendants : TP1 (chapitre 1, lecture de
+l'assembleur avec radare2 et IDA) et le TP heap overflow (chapitre 2,
+corruption mémoire sur le tas). Les deux partagent le même Codespace.
 
 ## Démarrer
 
@@ -11,7 +15,32 @@ cd lab
 r2 -A p1_arith.exe
 ```
 
-Les binaires sont des exécutables Windows. Tu peux les analyser, pas les lancer.
+Les binaires du dossier `lab/` sont des exécutables Windows. Tu peux les analyser, pas les lancer.
+
+## TP heap overflow
+
+```
+cd lab-heap
+sha256sum -c SHA256SUMS      # doit afficher OK pour app et libc.so.6
+./app
+```
+
+`app` est un ELF Linux x86-64 (glibc 2.36) : il s'exécute directement dans
+le Codespace, pas besoin de patch. Le sujet est dans `heap/TP-heap-overflow.pdf`.
+Réponds dans `rendu/heap/partie-a.md`, `partie-b.md`, `partie-c.md`.
+
+Outils disponibles : `gdb` avec le greffon **GEF** déjà chargé (`heap
+chunks`, `vmmap`, etc.), et `pwntools` via `pwpython` (environnement Python
+séparé, pour ne pas interférer avec le Python système). Exemple :
+
+```python
+from pwn import *
+p = process("./app")
+p.sendline(b"\x00" + b"A"*47 + b"/bin/sh")
+p.interactive()
+```
+
+À lancer avec `pwpython exploit.py`, depuis `lab-heap/`.
 
 ## Installer et lancer IDA (pour le TP IDA)
 
@@ -60,7 +89,7 @@ Ouvre l'onglet **Ports** de VS Code. Clique sur l'icône de navigateur à côté
 - « IDA n'est pas installé » : relance `bash ida/setup-ida.sh` et lis les messages.
 - Licence refusée : vérifie que le secret contient bien tout le fichier `.hexlic`.
 
-## Travail à faire
+## Travail à faire (TP1)
 
 Le sujet est dans `TP1-radare2.pdf` (version Markdown : `TP1-radare2.md`). Réponds dans les fichiers du dossier `rendu/` :
 
@@ -70,7 +99,7 @@ Le sujet est dans `TP1-radare2.pdf` (version Markdown : `TP1-radare2.md`). Répo
 
 ```
 git add rendu
-git commit -m "Rendu TP1"
+git commit -m "Rendu TP1 et TP heap overflow"
 git push
 ```
 
