@@ -1,0 +1,2 @@
+# Partie G : exploit complet
+

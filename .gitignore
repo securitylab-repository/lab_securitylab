@@ -1,5 +1,7 @@
 *.tar.gz
-lab/
+# Binaires PE du lab radare2 : compiles a l'image Docker, pas suivis par git
+# (contrairement aux binaires ELF des autres labs, commites directement).
+labs/01-radare2/bin/
 ida/license/*.hexlic
 ida/license/*.key
 ida/*.run

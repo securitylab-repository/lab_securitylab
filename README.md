@@ -1,33 +1,50 @@
-# TP1 radare2 et TP heap overflow
+# Security Lab : TP de rétro-analyse et d'exploitation mémoire
 
-Ce dépôt contient deux TP indépendants : TP1 (chapitre 1, lecture de
-l'assembleur avec radare2 et IDA) et le TP heap overflow (chapitre 2,
-corruption mémoire sur le tas). Les deux partagent le même Codespace.
+Ce dépôt regroupe plusieurs TP indépendants, tous dans le même Codespace :
+
+| # | Dossier | Sujet | Chapitre |
+|---|---|---|---|
+| 1 | [`labs/01-radare2/`](labs/01-radare2) | Lire et rétro-analyser un binaire (radare2 / IDA) | 1 |
+| 2 | [`labs/02-heap-overflow/`](labs/02-heap-overflow) | Débordement de tampon sur le tas | 2 |
+| 3 | [`labs/03-heap-arb-free/`](labs/03-heap-arb-free) | UAF, tcache poisoning, FSOP (House of Apple 2) | 2 |
+
+D'autres labs pourront s'ajouter au même endroit, numérotés à la suite
+(`labs/04-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
+en fin de fichier.
 
 ## Démarrer
 
 1. Clique sur **Code**, puis **Codespaces**, puis **Create codespace on main**.
 2. Attends la fin de la construction (quelques minutes la première fois).
-3. Dans le terminal :
+3. Chaque lab a son propre dossier sous `labs/`, avec son sujet (`subject.md`
+   ou `subject.pdf`) et les fichiers fournis (`bin/`, `src/`, `libs/`).
+
+## Lab 1 : radare2 (chapitre 1)
 
 ```
-cd lab
+cd labs/01-radare2/bin
+sha256sum -c SHA256SUMS
 r2 -A p1_arith.exe
 ```
 
-Les binaires du dossier `lab/` sont des exécutables Windows. Tu peux les analyser, pas les lancer.
+Les binaires sont des exécutables Windows (PE, x86-64), compilés à la
+construction de l'image à partir de `labs/01-radare2/src/` (ils ne sont donc
+pas suivis par git : `.gitignore` exclut `labs/01-radare2/bin/`). Tu peux les
+analyser, pas les lancer. Sujet : `labs/01-radare2/subject.md` (ou
+`subject.pdf`). Réponds dans `rendu/01-radare2/partie-a.md` à `partie-d.md`.
 
-## TP heap overflow
+## Lab 2 : débordement de tas (chapitre 2)
 
 ```
-cd lab-heap
-sha256sum -c SHA256SUMS      # doit afficher OK pour app et libc.so.6
+cd labs/02-heap-overflow
+sha256sum -c SHA256SUMS
+cd bin
 ./app
 ```
 
-`app` est un ELF Linux x86-64 (glibc 2.36) : il s'exécute directement dans
-le Codespace, pas besoin de patch. Le sujet est dans `heap/TP-heap-overflow.pdf`.
-Réponds dans `rendu/heap/partie-a.md`, `partie-b.md`, `partie-c.md`.
+`app` est un ELF Linux x86-64 (glibc 2.36) : il s'exécute directement dans le
+Codespace, pas besoin de patch. Sujet : `labs/02-heap-overflow/subject.pdf`.
+Réponds dans `rendu/02-heap-overflow/partie-a.md` à `partie-c.md`.
 
 Outils disponibles : `gdb` avec le greffon **GEF** déjà chargé (`heap
 chunks`, `vmmap`, etc.), et `pwntools` via `pwpython` (environnement Python
@@ -40,9 +57,26 @@ p.sendline(b"\x00" + b"A"*47 + b"/bin/sh")
 p.interactive()
 ```
 
-À lancer avec `pwpython exploit.py`, depuis `lab-heap/`.
+À lancer avec `pwpython exploit.py`, depuis `labs/02-heap-overflow/bin/`.
 
-## Installer et lancer IDA (pour le TP IDA)
+## Lab 3 : heap arbitraire, tcache poisoning, FSOP (chapitre 2)
+
+```
+cd labs/03-heap-arb-free
+sha256sum -c SHA256SUMS
+cd bin
+./heap_arb_free
+```
+
+`heap_arb_free` est lié (rpath + éditeur de liens dynamique) à la
+`libs/libc.so.6` fournie à côté : il s'exécute tel quel, en local, sans
+service réseau. Sujet : `labs/03-heap-arb-free/subject.pdf`. Réponds dans
+`rendu/03-heap-arb-free/partie-a.md` à `partie-g.md`.
+
+Même environnement `gdb`/`gef`/`pwntools` que pour le lab 2. Écris et lance
+ton exploit avec `pwpython exploit.py`, depuis `labs/03-heap-arb-free/bin/`.
+
+## Installer et lancer IDA (pour le TP IDA, lab 1)
 
 IDA n'est pas fourni dans le dépôt. Tu l'installes toi-même, avec ta propre licence. Il s'affiche dans le navigateur grâce à un bureau noVNC.
 
@@ -78,7 +112,7 @@ L'installation prend quelques minutes. Le message `[ida] ...` indique chaque ét
 ### 5. Ouvrir IDA
 
 ```
-bash ida/launch-ida.sh lab/p1_arith.exe
+bash ida/launch-ida.sh labs/01-radare2/bin/p1_arith.exe
 ```
 
 Ouvre l'onglet **Ports** de VS Code. Clique sur l'icône de navigateur à côté du port **6080** (« Bureau (noVNC) »). Le mot de passe du bureau est `noPassword`. IDA apparaît dans la fenêtre.
@@ -89,18 +123,36 @@ Ouvre l'onglet **Ports** de VS Code. Clique sur l'icône de navigateur à côté
 - « IDA n'est pas installé » : relance `bash ida/setup-ida.sh` et lis les messages.
 - Licence refusée : vérifie que le secret contient bien tout le fichier `.hexlic`.
 
-## Travail à faire (TP1)
-
-Le sujet est dans `TP1-radare2.pdf` (version Markdown : `TP1-radare2.md`). Réponds dans les fichiers du dossier `rendu/` :
-
-- `partie-a.md`, `partie-b.md`, `partie-c.md`, `partie-d.md`
-
 ## Rendre
 
 ```
 git add rendu
-git commit -m "Rendu TP1 et TP heap overflow"
+git commit -m "Rendu labs 1 a 3"
 git push
 ```
 
 Le dernier `push` avant la date limite fait foi.
+
+## Ajouter un nouveau lab
+
+1. Crée `labs/NN-slug/` (numéro suivant, nom court en minuscules) avec :
+   - `subject.md` ou `subject.pdf` (l'énoncé)
+   - `src/` (sources fournies, si pertinent)
+   - `bin/` et/ou `libs/` (binaires déjà compilés, à suivre directement par
+     git — sauf s'ils doivent être recompilés à l'image, comme le lab 1 : dans
+     ce cas, ajoute le dossier à `.gitignore`)
+2. Crée `rendu/NN-slug/` avec un `partie-X.md` par partie du sujet.
+3. Si le lab a des binaires déjà suivis par git (cas le plus courant) :
+   ajoute une ligne `verify_bundled_lab NN-slug` (et le `chmod +x` qui va
+   avec) dans `.devcontainer/postCreate.sh`. Si ses binaires doivent être
+   compilés à l'image (comme le lab 1), ajoute un bloc `COPY`/`RUN` dédié dans
+   `.devcontainer/Dockerfile`, sur le modèle du lab 01.
+4. Ajoute une section au tableau et au corps de ce `README.md`.
+5. Reconstruis le Codespace (« Codespaces: Rebuild Container ») pour que les
+   changements du `Dockerfile` prennent effet ; un simple `git pull` suffit
+   pour un lab à binaires déjà suivis par git (pas de rebuild nécessaire).
+
+Les mises à jour de ce dépôt (nouveaux labs, correctifs) peuvent se faire
+aussi bien depuis ce dépôt source que directement dans un Codespace ouvert
+sur `origin` : dans les deux cas, un simple `git push` suffit à les
+propager.

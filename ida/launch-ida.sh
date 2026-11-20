@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance IDA sur le bureau noVNC (écran :1). Usage : bash ida/launch-ida.sh lab/p1_arith.exe
+# Lance IDA sur le bureau noVNC (écran :1). Usage : bash ida/launch-ida.sh labs/01-radare2/bin/p1_arith.exe
 IDA_DIR="${IDA_DIR:-$HOME/ida}"
 if [ ! -x "$IDA_DIR/ida" ]; then
     echo "IDA n'est pas installé. Relance : bash ida/setup-ida.sh" >&2

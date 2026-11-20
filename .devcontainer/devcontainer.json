@@ -1,5 +1,5 @@
 {
-  "name": "TP1 radare2 + IDA + TP heap overflow",
+  "name": "Security Lab : radare2/IDA, heap overflow, heap arbitrary free",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
@@ -24,7 +24,7 @@
     "IDA_DIR": "/home/etudiant/ida"
   },
   "postStartCommand": "pgrep -f websockify >/dev/null || (nohup sudo /usr/local/share/desktop-init.sh >/tmp/desktop-init.log 2>&1 &)",
-  "postCreateCommand": "mkdir -p lab && cp -n /home/etudiant/lab/* lab/ && (cd lab && sha256sum -c SHA256SUMS) && mkdir -p lab-heap/src && cp -n /home/etudiant/lab-heap/* lab-heap/ 2>/dev/null; cp -n /home/etudiant/lab-heap/src/* lab-heap/src/ 2>/dev/null; (cd lab-heap && sha256sum -c SHA256SUMS) && bash ida/setup-ida.sh",
+  "postCreateCommand": "bash .devcontainer/postCreate.sh",
   "customizations": {
     "vscode": {
       "extensions": ["yzhang.markdown-all-in-one"]

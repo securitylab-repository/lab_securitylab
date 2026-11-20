@@ -1,6 +1,13 @@
-# Labs TP1 (chapitre 1, « lire et rétro-analyser ») et TP heap overflow
-# (chapitre 2, « corruption mémoire »). IDA n'est PAS inclus : chaque
-# étudiant l'installe avec sa propre licence.
+# Labs du chapitre 1 (« lire et rétro-analyser ») et du chapitre 2
+# (« corruption mémoire »). Chaque lab vit dans labs/NN-slug/ à la racine du
+# dépôt (sujet, binaires/sources fournis) ; les réponses vont dans
+# rendu/NN-slug/. IDA n'est PAS inclus : chaque étudiant l'installe avec sa
+# propre licence (voir ida/README.md).
+#
+# Pour ajouter un nouveau lab NN-slug, voir "Ajouter un nouveau lab" dans
+# README.md : le cas général (binaires suivis par git) ne touche pas à ce
+# Dockerfile, seul un lab à binaires compilés à l'image (comme le 01) a
+# besoin d'un bloc COPY + RUN dédié ici.
 FROM debian:trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -16,9 +23,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         gdb gdbserver python3 python3-pip python3-venv build-essential \
     && rm -rf /var/lib/apt/lists/*
 
+# `pwpython` est un script qui exec() l'interpréteur du venv par son chemin
+# réel : un simple lien symbolique (ln -s .../python3 /usr/local/bin/pwpython)
+# fait parfois échouer la détection du venv par Python (pyvenv.cfg non
+# trouvé selon la façon dont l'exécutable symlinké est résolu), ce qui se
+# traduit par `ModuleNotFoundError: No module named 'pwn'` alors que le venv
+# est pourtant correctement installé.
 RUN python3 -m venv /opt/pwn \
     && /opt/pwn/bin/pip install --no-cache-dir pwntools \
-    && ln -s /opt/pwn/bin/python3 /usr/local/bin/pwpython
+    && printf '#!/bin/sh\nexec /opt/pwn/bin/python3 "$@"\n' > /usr/local/bin/pwpython \
+    && chmod +x /usr/local/bin/pwpython
 
 RUN curl -fsSL -o /root/.gdbinit-gef.py \
         https://raw.githubusercontent.com/hugsy/gef/master/gef.py \
@@ -50,26 +64,29 @@ RUN useradd -m -s /bin/bash etudiant \
     && cp /root/.gdbinit-gef.py /home/etudiant/.gdbinit-gef.py \
     && echo "source /home/etudiant/.gdbinit-gef.py" > /home/etudiant/.gdbinit
 
-# Sources des programmes du TP1 et guide
-COPY src/ /opt/lab-src/
-COPY TP1-radare2.md /opt/lab-src/
+# --- Lab 01 : radare2 (chapitre 1) ------------------------------------------
+# Sources des programmes et sujet ; compilation des binaires PE avec les
+# mêmes options que le cours.
+COPY labs/01-radare2/src/ /opt/lab-src/01-radare2/
+COPY labs/01-radare2/subject.md /opt/lab-src/01-radare2/
 
-# Compilation des binaires PE du TP1, avec les mêmes options que le cours
-RUN mkdir -p /home/etudiant/lab \
-    && cd /opt/lab-src \
+RUN mkdir -p /home/etudiant/labs/01-radare2 \
+    && cd /opt/lab-src/01-radare2 \
     && for f in p1_arith p2_cond p3_loop p4_buffer p5_mystere; do \
-         x86_64-w64-mingw32-gcc -O0 -g -fno-stack-protector -o /home/etudiant/lab/$f.exe $f.c; \
+         x86_64-w64-mingw32-gcc -O0 -g -fno-stack-protector -o /home/etudiant/labs/01-radare2/$f.exe $f.c; \
        done \
-    && cp /opt/lab-src/TP1-radare2.md /home/etudiant/lab/ \
-    && cd /home/etudiant/lab && sha256sum *.exe > SHA256SUMS
+    && cp /opt/lab-src/01-radare2/subject.md /home/etudiant/labs/01-radare2/ \
+    && cd /home/etudiant/labs/01-radare2 && sha256sum *.exe > SHA256SUMS
 
-# Binaire ELF et bibliothèque du TP heap overflow (fourni déjà compilé, glibc 2.36)
-COPY heap/bin/ /home/etudiant/lab-heap/
-COPY heap/src/ /home/etudiant/lab-heap/src/
-RUN chmod +x /home/etudiant/lab-heap/app \
-    && cd /home/etudiant/lab-heap && sha256sum app libc.so.6 > SHA256SUMS \
-    && chown -R etudiant:etudiant /home/etudiant
+# --- Labs 02, 03 (et suivants) : binaires ELF pré-compilés ------------------
+# Contrairement au lab 01 (PE, compilé à l'image), les binaires Linux de ces
+# labs sont déjà suivis par git dans labs/NN-slug/{bin,libs}/ : ils arrivent
+# directement avec le clone du dépôt dans l'espace de travail du Codespace
+# (voir postCreateCommand dans devcontainer.json pour le chmod +x et la
+# vérification SHA256SUMS), rien à construire ni à copier dans l'image ici.
+
+RUN chown -R etudiant:etudiant /home/etudiant
 
 USER etudiant
-WORKDIR /home/etudiant/lab
+WORKDIR /home/etudiant
 CMD ["/bin/bash", "-l"]

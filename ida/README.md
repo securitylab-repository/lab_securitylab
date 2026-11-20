@@ -22,7 +22,7 @@ Après avoir ajouté un secret, reconstruis le Codespace (palette de commandes :
 ## Lancer IDA
 
 ```
-bash ida/launch-ida.sh lab/p1_arith.exe
+bash ida/launch-ida.sh labs/01-radare2/bin/p1_arith.exe
 ```
 
 Puis ouvre l'onglet **Ports** de VS Code, clique sur le port **6080** (« Bureau (noVNC) ») pour afficher le bureau dans le navigateur. Le mot de passe du bureau est `noPassword`.

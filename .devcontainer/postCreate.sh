@@ -1,0 +1,35 @@
+#!/bin/bash
+# Lancé une fois après la création du Codespace (voir devcontainer.json,
+# postCreateCommand). Pour ajouter un nouveau lab NN-slug avec des binaires
+# déjà suivis par git (comme 02, 03), ajoute juste une ligne
+# verify_bundled_lab ci-dessous. Pour un lab dont les binaires sont compilés
+# à l'image (comme 01), copie-les depuis /home/etudiant/labs/NN-slug/.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+# --- Lab 01 : radare2 (binaires PE compilés dans l'image, pas suivis par git) ---
+mkdir -p labs/01-radare2/bin
+cp -n /home/etudiant/labs/01-radare2/*.exe labs/01-radare2/bin/ 2>/dev/null
+cp -n /home/etudiant/labs/01-radare2/SHA256SUMS labs/01-radare2/bin/ 2>/dev/null
+(cd labs/01-radare2/bin && sha256sum -c SHA256SUMS)
+
+# --- Labs à binaires déjà suivis par git (02, 03, ...) --------------------
+verify_bundled_lab() {
+    local lab="$1"
+    if [ -f "labs/$lab/SHA256SUMS" ]; then
+        (cd "labs/$lab" && sha256sum -c SHA256SUMS) \
+            || echo "[postCreate] ATTENTION : empreinte invalide pour labs/$lab" >&2
+    fi
+}
+
+chmod +x labs/02-heap-overflow/bin/app 2>/dev/null
+verify_bundled_lab 02-heap-overflow
+
+chmod +x labs/03-heap-arb-free/bin/heap_arb_free 2>/dev/null
+verify_bundled_lab 03-heap-arb-free
+
+# Ajouter ici, pour chaque nouveau lab à binaires suivis par git :
+#   chmod +x labs/NN-slug/bin/<binaire> 2>/dev/null
+#   verify_bundled_lab NN-slug
+
+bash ida/setup-ida.sh
