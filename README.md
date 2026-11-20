@@ -47,8 +47,10 @@ Codespace, pas besoin de patch. Sujet : `labs/02-heap-overflow/subject.pdf`.
 Réponds dans `rendu/02-heap-overflow/partie-a.md` à `partie-c.md`.
 
 Outils disponibles : `gdb` avec le greffon **GEF** déjà chargé (`heap
-chunks`, `vmmap`, etc.), et `pwntools` via `pwpython` (environnement Python
-séparé, pour ne pas interférer avec le Python système). Exemple :
+chunks`, `vmmap`, etc.), `pwntools` via `pwpython` (environnement Python
+séparé, pour ne pas interférer avec le Python système), et `seccomp-tools`
+(`seccomp-tools dump ./app`) pour inspecter un éventuel filtre seccomp.
+Exemple :
 
 ```python
 from pwn import *

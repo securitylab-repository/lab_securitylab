@@ -38,6 +38,15 @@ RUN curl -fsSL -o /root/.gdbinit-gef.py \
         https://raw.githubusercontent.com/hugsy/gef/master/gef.py \
     && echo "source /root/.gdbinit-gef.py" > /root/.gdbinit
 
+# seccomp-tools (gem Ruby) : dump/analyse de filtres seccomp (seccomp-tools
+# dump/disasm), utile pour un futur lab orienté sandboxing. libseccomp-dev
+# fournit à la fois la bibliothèque et ses en-têtes, nécessaires à la
+# compilation de l'extension native du gem.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ruby ruby-dev libseccomp-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && gem install --no-document seccomp-tools
+
 # radare2 6.2.4, depuis la release officielle GitHub, avec vérification de l'empreinte
 ARG R2_DEB_SHA256=7019eedc0e0e87d1f53d6b8f5fc62b898567679c5efdce7fbfc557c9e7655e90
 RUN curl -fsSL -o /tmp/radare2.deb \
