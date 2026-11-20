@@ -50,12 +50,18 @@ RUN curl -fsSL -o /root/.gdbinit-gef.py \
 #    && rm -rf /var/lib/apt/lists/* \
 #    && gem install --no-document seccomp-tools
 
-# checksec.sh : protections d'un binaire (canari, NX, PIE, RELRO, ASLR...).
-# Différent de pwntools (qui a sa propre commande `checksec` interne) :
-# celui-ci reste disponible même sans activer le venv /opt/pwn.
-RUN curl -fsSL -o /usr/local/bin/checksec \
-        https://raw.githubusercontent.com/slimm0re/checksec.sh/master/checksec \
-    && chmod +x /usr/local/bin/checksec
+# checksec (slimm609/checksec, reecriture Go du checksec.sh historique) :
+# protections d'un binaire (canari, NX, PIE, RELRO, ASLR...). Different de
+# pwntools (qui a sa propre commande `checksec` interne) : celui-ci reste
+# disponible meme sans activer le venv /opt/pwn. Paquet .deb officiel, avec
+# verification de l'empreinte comme pour radare2 ci-dessous.
+ARG CHECKSEC_DEB_SHA256=00895423951ca6539f3cb65838201f4c4d766c0bff1a6467e08650a4862b4878
+RUN curl -fsSL -o /tmp/checksec.deb \
+        https://github.com/slimm609/checksec/releases/download/3.2.0/checksec_3.2.0_amd64.deb \
+    && echo "${CHECKSEC_DEB_SHA256}  /tmp/checksec.deb" | sha256sum -c - \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends /tmp/checksec.deb \
+    && rm -rf /var/lib/apt/lists/* /tmp/checksec.deb
 
 # radare2 6.2.4, depuis la release officielle GitHub, avec vérification de l'empreinte
 ARG R2_DEB_SHA256=7019eedc0e0e87d1f53d6b8f5fc62b898567679c5efdce7fbfc557c9e7655e90
