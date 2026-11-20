@@ -47,6 +47,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && gem install --no-document seccomp-tools
 
+# checksec.sh : protections d'un binaire (canari, NX, PIE, RELRO, ASLR...).
+# Différent de pwntools (qui a sa propre commande `checksec` interne) :
+# celui-ci reste disponible même sans activer le venv /opt/pwn.
+RUN curl -fsSL -o /usr/local/bin/checksec \
+        https://raw.githubusercontent.com/slimm0re/checksec.sh/master/checksec \
+    && chmod +x /usr/local/bin/checksec
+
 # radare2 6.2.4, depuis la release officielle GitHub, avec vérification de l'empreinte
 ARG R2_DEB_SHA256=7019eedc0e0e87d1f53d6b8f5fc62b898567679c5efdce7fbfc557c9e7655e90
 RUN curl -fsSL -o /tmp/radare2.deb \
