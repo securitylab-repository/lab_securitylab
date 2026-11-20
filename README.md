@@ -71,8 +71,13 @@ cd bin
 ```
 
 `heap_arb_free` est lié (rpath + éditeur de liens dynamique) à la
-`libs/libc.so.6` fournie à côté : il s'exécute tel quel, en local, sans
-service réseau. Sujet : `labs/03-heap-arb-free/subject.pdf`. Réponds dans
+`bin/libs/libc.so.6` fournie à côté : il s'exécute tel quel, en local, sans
+service réseau. **Important :** l'éditeur de liens dynamique et le rpath sont
+des chemins *relatifs* (`./libs/...`), résolus par rapport au répertoire
+courant au lancement, pas par rapport à l'emplacement du binaire — il faut
+donc être dans `bin/` (là où se trouve aussi `libs/`) pour lancer
+`./heap_arb_free`, pas dans `labs/03-heap-arb-free/` directement. Sujet :
+`labs/03-heap-arb-free/subject.pdf`. Réponds dans
 `rendu/03-heap-arb-free/partie-a.md` à `partie-g.md`.
 
 Même environnement `gdb`/`gef`/`pwntools` que pour le lab 2. Écris et lance
