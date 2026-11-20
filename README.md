@@ -48,9 +48,8 @@ Réponds dans `rendu/02-heap-overflow/partie-a.md` à `partie-c.md`.
 
 Outils disponibles : `gdb` avec le greffon **GEF** déjà chargé (`heap
 chunks`, `vmmap`, etc.), `pwntools` via `pwpython` (environnement Python
-séparé, pour ne pas interférer avec le Python système), `checksec`
-(`checksec --file=./app` : canari, NX, PIE, RELRO, ASLR) et `seccomp-tools`
-(`seccomp-tools dump ./app`) pour inspecter un éventuel filtre seccomp.
+séparé, pour ne pas interférer avec le Python système), et `checksec`
+(`checksec --file=./app` : canari, NX, PIE, RELRO, ASLR).
 Exemple :
 
 ```python

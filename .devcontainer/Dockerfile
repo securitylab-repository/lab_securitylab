@@ -42,10 +42,13 @@ RUN curl -fsSL -o /root/.gdbinit-gef.py \
 # dump/disasm), utile pour un futur lab orienté sandboxing. libseccomp-dev
 # fournit à la fois la bibliothèque et ses en-têtes, nécessaires à la
 # compilation de l'extension native du gem.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ruby ruby-dev libseccomp-dev \
-    && rm -rf /var/lib/apt/lists/* \
-    && gem install --no-document seccomp-tools
+# DESACTIVE TEMPORAIREMENT : build en echec a verifier (gem install ou
+# paquet apt indisponible sur debian:trixie-slim) avant de reactiver, et
+# remettre la mention dans README.md.
+#RUN apt-get update && apt-get install -y --no-install-recommends \
+#        ruby ruby-dev libseccomp-dev \
+#    && rm -rf /var/lib/apt/lists/* \
+#    && gem install --no-document seccomp-tools
 
 # checksec.sh : protections d'un binaire (canari, NX, PIE, RELRO, ASLR...).
 # Différent de pwntools (qui a sa propre commande `checksec` interne) :
