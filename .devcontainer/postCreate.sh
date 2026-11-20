@@ -26,6 +26,10 @@ chmod +x labs/02-heap-overflow/bin/app 2>/dev/null
 verify_bundled_lab 02-heap-overflow
 
 chmod +x labs/03-heap-arb-free/bin/heap_arb_free 2>/dev/null
+# L'editeur de liens dynamique bundle est execve() directement par le noyau
+# (PT_INTERP) : il a besoin du bit executable, pas seulement libc.so.6 (mappee
+# en lecture par le linker, qui ne l'exige pas).
+chmod +x labs/03-heap-arb-free/bin/libs/ld-linux-x86-64.so.2 2>/dev/null
 verify_bundled_lab 03-heap-arb-free
 
 # Ajouter ici, pour chaque nouveau lab à binaires suivis par git :
