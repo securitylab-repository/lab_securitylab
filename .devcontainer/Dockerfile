@@ -107,10 +107,12 @@ RUN mkdir -p /home/etudiant/labs/01-radare2 \
 # Contrairement aux labs 02/03, ce binaire n'a besoin d'aucune libc
 # particulière ni d'offset figé : on le compile donc à l'image, avec le gcc
 # et la glibc de cette image (debian:trixie-slim), comme pour le lab 01.
+# -g est volontaire ici (contrairement au lab 02) : le sujet demande d'afficher
+# `print *player` sous gdb, qui a besoin du type de la structure player_t.
 COPY labs/04-uaf-game/src/ /opt/lab-src/04-uaf-game/
 
 RUN mkdir -p /home/etudiant/labs/04-uaf-game \
-    && gcc -fPIE -fstack-protector-all -D_FORTIFY_SOURCE=2 -Wl,-z,now -Wl,-z,relro \
+    && gcc -g -fPIE -fstack-protector-all -D_FORTIFY_SOURCE=2 -Wl,-z,now -Wl,-z,relro \
          -o /home/etudiant/labs/04-uaf-game/uaf_game /opt/lab-src/04-uaf-game/uaf_game.c \
     && echo "FLAG{uaf_tcache_reuse_demo}" > /home/etudiant/labs/04-uaf-game/flag.txt \
     && cd /home/etudiant/labs/04-uaf-game && sha256sum uaf_game > SHA256SUMS
