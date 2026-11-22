@@ -1,14 +1,8 @@
 /*
  * Filename:    uaf_game.c
- * Description: TP "panneau joueur" - use-after-free (UAF) introductif.
+ * Description: TP "panneau joueur".
  *
- * Inspiré de la structure du challenge "Pown challenge" (uaf.c) de l'article
- * "Use After Free" de Pixis, hackndo.com (https://beta.hackndo.com/use-after-free/) :
- * meme idee (menu set / title / del / login / exit, pointeur non remis a NULL
- * apres free, flag d'administration dans la structure reutilisee), code et
- * noms entierement reecrits pour ce cours.
- *
- * Compilation (mêmes protections que celles citées par l'article source) :
+ * Compilation :
  *   gcc -fPIE -fstack-protector-all -D_FORTIFY_SOURCE=2 -Wl,-z,now -Wl,-z,relro \
  *       -o uaf_game uaf_game.c
  */
@@ -82,7 +76,6 @@ static void cmd_del(void) {
     free(player);
     player_freed = 1;
     printf("Joueur supprime.\n");
-    /* BUG : `player` n'est jamais remis a NULL ici. */
 }
 
 static void cmd_login(void) {
