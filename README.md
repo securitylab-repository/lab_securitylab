@@ -51,18 +51,14 @@ Réponds dans `rendu/02-heap-overflow/partie-a.md` à `partie-c.md`.
 
 Outils disponibles : `gdb` avec le greffon **GEF** déjà chargé (`heap
 chunks`, `vmmap`, etc.), `pwntools` via `pwpython` (environnement Python
-séparé, pour ne pas interférer avec le Python système), et `checksec`
+séparé, pour ne pas interférer avec le Python système, aide-mémoire dans
+[`outils/pwntools.md`](outils/pwntools.md)), et `checksec`
 (`checksec file ./app` : canari, NX, PIE, RELRO, ASLR).
-Exemple :
 
-```python
-from pwn import *
-p = process("./app")
-p.sendline(b"\x00" + b"A"*47 + b"/bin/sh")
-p.interactive()
-```
-
-À lancer avec `pwpython exploit.py`, depuis `labs/02-heap-overflow/bin/`.
+`labs/02-heap-overflow/bin/exploit.py` est fourni avec un squelette à
+compléter (trois cases `TODO 1` à `TODO 3`, chacune marquée `...`) : la
+partie C du sujet guide son remplissage. Une fois complété, lance-le avec
+`pwpython exploit.py`, depuis `labs/02-heap-overflow/bin/`.
 
 ## Lab 3 : heap arbitraire, tcache poisoning, FSOP (chapitre 2)
 
@@ -100,11 +96,11 @@ par git : `.gitignore` exclut `labs/04-uaf-game/bin/`). Il s'exécute
 directement, sans libc particulière ni rpath. Sujet : `labs/04-uaf-game/subject.pdf`.
 Réponds dans `rendu/04-uaf-game/partie-a.md` à `partie-d.md`.
 
-Même environnement `gdb`/`gef`/`pwntools` que pour les labs 2 et 3.
-Contrairement à ces deux labs, `labs/04-uaf-game/bin/exploit.py` est fourni
-avec un squelette à compléter (cinq cases `TODO 1` à `TODO 5`, chacune
-marquée `...`) : les parties C et D du sujet guident son remplissage. Une
-fois complété, lance-le avec `pwpython exploit.py`, depuis
+Même environnement `gdb`/`gef`/`pwntools` que pour les labs 2 et 3. Comme
+pour le lab 2 (mais contrairement au lab 3), `labs/04-uaf-game/bin/exploit.py`
+est fourni avec un squelette à compléter (cinq cases `TODO 1` à `TODO 5`,
+chacune marquée `...`) : les parties C et D du sujet guident son
+remplissage. Une fois complété, lance-le avec `pwpython exploit.py`, depuis
 `labs/04-uaf-game/bin/`.
 
 ## Installer et lancer IDA (pour le TP IDA, lab 1)

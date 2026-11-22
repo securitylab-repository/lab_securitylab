@@ -35,6 +35,9 @@ verify_bundled_lab() {
 
 chmod +x labs/02-heap-overflow/bin/app 2>/dev/null
 verify_bundled_lab 02-heap-overflow
+# Squelette a completer (partie C du sujet) : -n pour ne jamais ecraser les
+# modifications de l'etudiant lors d'un rebuild/pull ulterieur.
+cp -n labs/02-heap-overflow/exploit_template.py labs/02-heap-overflow/bin/exploit.py 2>/dev/null
 
 chmod +x labs/03-heap-arb-free/bin/heap_arb_free 2>/dev/null
 # L'editeur de liens dynamique bundle est execve() directement par le noyau

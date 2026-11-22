@@ -222,6 +222,9 @@ gdb.attach(io, gdbscript=gdbscript)              # gdb s'attache au binaire deja
   `labs/04-uaf-game/`) s'exploitent tous avec `process([exe.path])` en
   local ; seul le lab 3 a aussi un mode `remote(HOST, PORT)` contre le
   service Docker du challenge.
+- Les labs 2 et 4 fournissent un squelette `bin/exploit.py` à compléter
+  (cases `TODO N`, marquées `...`) : le sujet de chaque lab guide leur
+  remplissage, pas besoin d'écrire le script entier depuis zéro.
 - Si `pwpython exploit.py` échoue avec `ModuleNotFoundError: No module
   named 'pwn'`, reconstruis le conteneur (« Codespaces: Rebuild
   Container ») : voir les notes de `tp_heap_overflow` dans le cours pour le
