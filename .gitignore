@@ -2,6 +2,9 @@
 # Binaires PE du lab radare2 : compiles a l'image Docker, pas suivis par git
 # (contrairement aux binaires ELF des autres labs, commites directement).
 labs/01-radare2/bin/
+# Idem pour le lab use-after-free : binaire ELF compile a l'image, pas de
+# libc particuliere a figer, donc pas besoin de le suivre par git.
+labs/04-uaf-game/bin/
 ida/license/*.hexlic
 ida/license/*.key
 ida/*.run

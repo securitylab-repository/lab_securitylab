@@ -7,9 +7,10 @@ Ce dépôt regroupe plusieurs TP indépendants, tous dans le même Codespace :
 | 1 | [`labs/01-radare2/`](labs/01-radare2) | Lire et rétro-analyser un binaire (radare2 / IDA) | 1 |
 | 2 | [`labs/02-heap-overflow/`](labs/02-heap-overflow) | Débordement de tampon sur le tas | 2 |
 | 3 | [`labs/03-heap-arb-free/`](labs/03-heap-arb-free) | UAF, tcache poisoning, FSOP (House of Apple 2) | 2 |
+| 4 | [`labs/04-uaf-game/`](labs/04-uaf-game) | Use-after-free : réutilisation de chunk | 2 |
 
 D'autres labs pourront s'ajouter au même endroit, numérotés à la suite
-(`labs/04-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
+(`labs/05-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
 en fin de fichier.
 
 ## Démarrer
@@ -18,6 +19,8 @@ en fin de fichier.
 2. Attends la fin de la construction (quelques minutes la première fois).
 3. Chaque lab a son propre dossier sous `labs/`, avec son sujet (`subject.md`
    ou `subject.pdf`) et les fichiers fournis (`bin/`, `src/`, `libs/`).
+4. Des aide-mémoires sur les outils utilisés (Pwntools, etc.) sont dans
+   [`outils/`](outils).
 
 ## Lab 1 : radare2 (chapitre 1)
 
@@ -82,6 +85,23 @@ donc être dans `bin/` (là où se trouve aussi `libs/`) pour lancer
 
 Même environnement `gdb`/`gef`/`pwntools` que pour le lab 2. Écris et lance
 ton exploit avec `pwpython exploit.py`, depuis `labs/03-heap-arb-free/bin/`.
+
+## Lab 4 : use-after-free (chapitre 2)
+
+```
+cd labs/04-uaf-game/bin
+sha256sum -c SHA256SUMS
+./uaf_game
+```
+
+`uaf_game` est un ELF Linux x86-64, compilé à la construction de l'image à
+partir de `labs/04-uaf-game/src/` (comme le lab 1, il n'est donc pas suivi
+par git : `.gitignore` exclut `labs/04-uaf-game/bin/`). Il s'exécute
+directement, sans libc particulière ni rpath. Sujet : `labs/04-uaf-game/subject.pdf`.
+Réponds dans `rendu/04-uaf-game/partie-a.md` à `partie-d.md`.
+
+Même environnement `gdb`/`gef`/`pwntools` que pour les labs 2 et 3. Écris et
+lance ton exploit avec `pwpython exploit.py`, depuis `labs/04-uaf-game/bin/`.
 
 ## Installer et lancer IDA (pour le TP IDA, lab 1)
 

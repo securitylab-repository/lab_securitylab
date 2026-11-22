@@ -13,6 +13,14 @@ cp -n /home/etudiant/labs/01-radare2/*.exe labs/01-radare2/bin/ 2>/dev/null
 cp -n /home/etudiant/labs/01-radare2/SHA256SUMS labs/01-radare2/bin/ 2>/dev/null
 (cd labs/01-radare2/bin && sha256sum -c SHA256SUMS)
 
+# --- Lab 04 : use-after-free (binaire compile dans l'image, pas suivi par git) ---
+mkdir -p labs/04-uaf-game/bin
+cp -n /home/etudiant/labs/04-uaf-game/uaf_game labs/04-uaf-game/bin/ 2>/dev/null
+cp -n /home/etudiant/labs/04-uaf-game/flag.txt labs/04-uaf-game/bin/ 2>/dev/null
+cp -n /home/etudiant/labs/04-uaf-game/SHA256SUMS labs/04-uaf-game/bin/ 2>/dev/null
+chmod +x labs/04-uaf-game/bin/uaf_game 2>/dev/null
+(cd labs/04-uaf-game/bin && sha256sum -c SHA256SUMS)
+
 # --- Labs à binaires déjà suivis par git (02, 03, ...) --------------------
 verify_bundled_lab() {
     local lab="$1"
