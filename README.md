@@ -100,8 +100,12 @@ par git : `.gitignore` exclut `labs/04-uaf-game/bin/`). Il s'exécute
 directement, sans libc particulière ni rpath. Sujet : `labs/04-uaf-game/subject.pdf`.
 Réponds dans `rendu/04-uaf-game/partie-a.md` à `partie-d.md`.
 
-Même environnement `gdb`/`gef`/`pwntools` que pour les labs 2 et 3. Écris et
-lance ton exploit avec `pwpython exploit.py`, depuis `labs/04-uaf-game/bin/`.
+Même environnement `gdb`/`gef`/`pwntools` que pour les labs 2 et 3.
+Contrairement à ces deux labs, `labs/04-uaf-game/bin/exploit.py` est fourni
+avec un squelette à compléter (cinq cases `TODO 1` à `TODO 5`, chacune
+marquée `...`) : les parties C et D du sujet guident son remplissage. Une
+fois complété, lance-le avec `pwpython exploit.py`, depuis
+`labs/04-uaf-game/bin/`.
 
 ## Installer et lancer IDA (pour le TP IDA, lab 1)
 

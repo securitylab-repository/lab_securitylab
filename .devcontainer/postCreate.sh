@@ -20,6 +20,9 @@ cp -n /home/etudiant/labs/04-uaf-game/flag.txt labs/04-uaf-game/bin/ 2>/dev/null
 cp -n /home/etudiant/labs/04-uaf-game/SHA256SUMS labs/04-uaf-game/bin/ 2>/dev/null
 chmod +x labs/04-uaf-game/bin/uaf_game 2>/dev/null
 (cd labs/04-uaf-game/bin && sha256sum -c SHA256SUMS)
+# Squelette a completer (parties C/D du sujet) : -n pour ne jamais ecraser les
+# modifications de l'etudiant lors d'un rebuild/pull ulterieur.
+cp -n labs/04-uaf-game/exploit_template.py labs/04-uaf-game/bin/exploit.py 2>/dev/null
 
 # --- Labs à binaires déjà suivis par git (02, 03, ...) --------------------
 verify_bundled_lab() {
