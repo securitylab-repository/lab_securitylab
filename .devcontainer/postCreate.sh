@@ -46,6 +46,12 @@ chmod +x labs/03-heap-arb-free/bin/heap_arb_free 2>/dev/null
 chmod +x labs/03-heap-arb-free/bin/libs/ld-linux-x86-64.so.2 2>/dev/null
 verify_bundled_lab 03-heap-arb-free
 
+chmod +x labs/05-buffer-overflow-basic/bin/crackme0x00 2>/dev/null
+verify_bundled_lab 05-buffer-overflow-basic
+# Squelette a completer (partie B du sujet) : -n pour ne jamais ecraser les
+# modifications de l'etudiant lors d'un rebuild/pull ulterieur.
+cp -n labs/05-buffer-overflow-basic/exploit_template.py labs/05-buffer-overflow-basic/bin/exploit.py 2>/dev/null
+
 # Ajouter ici, pour chaque nouveau lab à binaires suivis par git :
 #   chmod +x labs/NN-slug/bin/<binaire> 2>/dev/null
 #   verify_bundled_lab NN-slug

@@ -117,7 +117,21 @@ RUN mkdir -p /home/etudiant/labs/04-uaf-game \
     && echo "FLAG{uaf_tcache_reuse_demo}" > /home/etudiant/labs/04-uaf-game/flag.txt \
     && cd /home/etudiant/labs/04-uaf-game && sha256sum uaf_game > SHA256SUMS
 
-# --- Labs 02, 03 (et suivants) : binaires ELF pré-compilés ------------------
+# --- Lab 05 : buffer overflow basique (chapitre 2) --------------------------
+# Premier lab en 32 bits (i386) : contrairement aux autres (x86-64 natif), le
+# binaire labs/05-buffer-overflow-basic/bin/crackme0x00 a besoin de la libc
+# et de l'editeur de liens dynamique i386 pour s'executer. L'image reste
+# amd64 (debian:trixie-slim sur un Codespace, qui tourne en amd64) : il
+# suffit d'ajouter l'architecture i386 en secondaire (multiarch), pas besoin
+# d'un cross-compilateur ni de qemu (le binaire est deja compile, suivi par
+# git comme pour les labs 02/03 ci-dessous). gdb natif debogue un process
+# i386 sans paquet supplementaire sur un hote amd64.
+RUN dpkg --add-architecture i386 \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        libc6:i386 \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- Labs 02, 03, 05 (et suivants) : binaires ELF pré-compilés --------------
 # Contrairement au lab 01 (PE, compilé à l'image), les binaires Linux de ces
 # labs sont déjà suivis par git dans labs/NN-slug/{bin,libs}/ : ils arrivent
 # directement avec le clone du dépôt dans l'espace de travail du Codespace

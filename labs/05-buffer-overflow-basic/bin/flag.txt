@@ -1,0 +1,1 @@
+FLAG{jump_to_win_function_no_password_needed}

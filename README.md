@@ -8,9 +8,10 @@ Ce dépôt regroupe plusieurs TP indépendants, tous dans le même Codespace :
 | 2 | [`labs/02-heap-overflow/`](labs/02-heap-overflow) | Débordement de tampon sur le tas | 2 |
 | 3 | [`labs/03-heap-arb-free/`](labs/03-heap-arb-free) | UAF, tcache poisoning, FSOP (House of Apple 2) | 2 |
 | 4 | [`labs/04-uaf-game/`](labs/04-uaf-game) | Use-after-free : réutilisation de chunk | 2 |
+| 5 | [`labs/05-buffer-overflow-basic/`](labs/05-buffer-overflow-basic) | Débordement de pile basique, 32 bits (sans puis avec injection de shellcode) | 2 |
 
 D'autres labs pourront s'ajouter au même endroit, numérotés à la suite
-(`labs/05-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
+(`labs/06-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
 en fin de fichier.
 
 ## Démarrer
@@ -102,6 +103,37 @@ est fourni avec un squelette à compléter (cinq cases `TODO 1` à `TODO 5`,
 chacune marquée `...`) : les parties C et D du sujet guident son
 remplissage. Une fois complété, lance-le avec `pwpython exploit.py`, depuis
 `labs/04-uaf-game/bin/`.
+
+## Lab 5 : débordement de pile basique, 32 bits (chapitre 2)
+
+```
+cd labs/05-buffer-overflow-basic
+sha256sum -c SHA256SUMS
+cd bin
+./crackme0x00
+```
+
+`crackme0x00` est un ELF **32 bits** (i386), le seul du dépôt : contrairement
+aux autres labs (x86-64 natifs), il a besoin de la libc i386 installée dans
+l'image (`dpkg --add-architecture i386` + `libc6:i386` dans le `Dockerfile`)
+pour s'exécuter sur ce Codespace amd64. Il est déjà compilé et suivi par git,
+comme les labs 2 et 3 (pas de recompilation à l'image). Sujet :
+`labs/05-buffer-overflow-basic/subject.pdf`. Réponds dans
+`rendu/05-buffer-overflow-basic/partie-a.md` et `partie-b.md`.
+
+Partie A : détourner `EIP` à la main (sans injecter de code), en sautant
+directement vers des fonctions déjà présentes dans le binaire
+(`win_password`, `reveal_flag`). Partie B : automatiser avec `pwntools` et
+injecter un shellcode (`shellcraft.sh()`) exécuté depuis la pile — NX/DEP est
+désactivé pour ce lab (`-Wl,-z,execstack`), le chapitre sur les protections
+mémoire explique pourquoi cette technique échouerait sinon.
+
+Même environnement `gdb`/`pwntools` que les autres labs (`gdb` natif de
+l'image débogue directement un process i386 sur cet hôte amd64, sans paquet
+supplémentaire). `labs/05-buffer-overflow-basic/bin/exploit.py` est fourni
+avec un squelette à compléter (trois cases `TODO 1` à `TODO 3`) : la partie B
+du sujet guide son remplissage. Une fois complété, lance-le avec `pwpython
+exploit.py`, depuis `labs/05-buffer-overflow-basic/bin/`.
 
 ## Installer et lancer IDA (pour le TP IDA, lab 1)
 
