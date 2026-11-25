@@ -9,9 +9,10 @@ Ce dépôt regroupe plusieurs TP indépendants, tous dans le même Codespace :
 | 3 | [`labs/03-heap-arb-free/`](labs/03-heap-arb-free) | UAF, tcache poisoning, FSOP (House of Apple 2) | 2 |
 | 4 | [`labs/04-uaf-game/`](labs/04-uaf-game) | Use-after-free : réutilisation de chunk | 2 |
 | 5 | [`labs/05-buffer-overflow-basic/`](labs/05-buffer-overflow-basic) | Débordement de pile basique, 32 bits (sans puis avec injection de shellcode) | 2 |
+| 6 | [`labs/06-rop-ret2libc/`](labs/06-rop-ret2libc) | Contourner NX : ret-to-libc et ROP chains, 32 bits | 2 |
 
 D'autres labs pourront s'ajouter au même endroit, numérotés à la suite
-(`labs/06-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
+(`labs/07-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
 en fin de fichier.
 
 ## Démarrer
@@ -134,6 +135,34 @@ supplémentaire). `labs/05-buffer-overflow-basic/bin/exploit.py` est fourni
 avec un squelette à compléter (trois cases `TODO 1` à `TODO 3`) : la partie B
 du sujet guide son remplissage. Une fois complété, lance-le avec `pwpython
 exploit.py`, depuis `labs/05-buffer-overflow-basic/bin/`.
+
+## Lab 6 : ret-to-libc et ROP chains, 32 bits (chapitre 2)
+
+```
+cd labs/06-rop-ret2libc
+sha256sum -c SHA256SUMS
+cd bin
+./target
+```
+
+`target` est un ELF **32 bits** (i386), comme le lab 5 (même support i386
+dans l'image). Contrairement au lab 5, **NX est actif** sur ce binaire : pas
+de shellcode injecté possible, le sujet détourne le flux d'exécution en
+réutilisant du code déjà présent (`ret-to-libc`), puis en enchaînant
+plusieurs appels par programmation orientée retour (`ROP`), jusqu'à lire
+`flag.txt` via une suite `open`/`read`/`write`. Binaire déjà compilé et suivi
+par git (origine : tutoriels CS6265, Georgia Tech — voir
+`labs/06-rop-ret2libc/` pour le détail des adaptations par rapport à
+l'original, qui tournait sur une VM dédiée). Sujet :
+`labs/06-rop-ret2libc/subject.pdf`. Réponds dans
+`rendu/06-rop-ret2libc/partie-a.md` et `partie-b.md`.
+
+Outil supplémentaire par rapport aux autres labs : `ropper` (recherche de
+gadgets `pop`/`ret`), installé dans le même environnement que `pwntools`.
+`labs/06-rop-ret2libc/bin/exploit.py` est fourni avec un squelette à
+compléter (huit cases `TODO 1` à `TODO 8`) : les parties A et B du sujet
+guident son remplissage. Une fois complété, lance-le avec `pwpython
+exploit.py`, depuis `labs/06-rop-ret2libc/bin/`.
 
 ## Installer et lancer IDA (pour le TP IDA, lab 1)
 

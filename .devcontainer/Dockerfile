@@ -29,10 +29,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # trouvé selon la façon dont l'exécutable symlinké est résolu), ce qui se
 # traduit par `ModuleNotFoundError: No module named 'pwn'` alors que le venv
 # est pourtant correctement installé.
+# ropper (lab 06, recherche de gadgets pop/ret) installe dans le meme venv.
 RUN python3 -m venv /opt/pwn \
-    && /opt/pwn/bin/pip install --no-cache-dir pwntools \
+    && /opt/pwn/bin/pip install --no-cache-dir pwntools ropper \
     && printf '#!/bin/sh\nexec /opt/pwn/bin/python3 "$@"\n' > /usr/local/bin/pwpython \
-    && chmod +x /usr/local/bin/pwpython
+    && printf '#!/bin/sh\nexec /opt/pwn/bin/ropper "$@"\n' > /usr/local/bin/ropper \
+    && chmod +x /usr/local/bin/pwpython /usr/local/bin/ropper
 
 RUN curl -fsSL -o /root/.gdbinit-gef.py \
         https://raw.githubusercontent.com/hugsy/gef/master/gef.py \
@@ -117,21 +119,21 @@ RUN mkdir -p /home/etudiant/labs/04-uaf-game \
     && echo "FLAG{uaf_tcache_reuse_demo}" > /home/etudiant/labs/04-uaf-game/flag.txt \
     && cd /home/etudiant/labs/04-uaf-game && sha256sum uaf_game > SHA256SUMS
 
-# --- Lab 05 : buffer overflow basique (chapitre 2) --------------------------
-# Premier lab en 32 bits (i386) : contrairement aux autres (x86-64 natif), le
-# binaire labs/05-buffer-overflow-basic/bin/crackme0x00 a besoin de la libc
-# et de l'editeur de liens dynamique i386 pour s'executer. L'image reste
-# amd64 (debian:trixie-slim sur un Codespace, qui tourne en amd64) : il
-# suffit d'ajouter l'architecture i386 en secondaire (multiarch), pas besoin
-# d'un cross-compilateur ni de qemu (le binaire est deja compile, suivi par
-# git comme pour les labs 02/03 ci-dessous). gdb natif debogue un process
+# --- Labs 05, 06 : premiers labs en 32 bits (i386) --------------------------
+# Contrairement aux autres (x86-64 natif), labs/05-buffer-overflow-basic/bin/
+# crackme0x00 et labs/06-rop-ret2libc/bin/target ont besoin de la libc et de
+# l'editeur de liens dynamique i386 pour s'executer. L'image reste amd64
+# (debian:trixie-slim sur un Codespace, qui tourne en amd64) : il suffit
+# d'ajouter l'architecture i386 en secondaire (multiarch), pas besoin d'un
+# cross-compilateur ni de qemu (les deux binaires sont deja compiles, suivis
+# par git comme pour les labs 02/03 ci-dessous). gdb natif debogue un process
 # i386 sans paquet supplementaire sur un hote amd64.
 RUN dpkg --add-architecture i386 \
     && apt-get update && apt-get install -y --no-install-recommends \
         libc6:i386 \
     && rm -rf /var/lib/apt/lists/*
 
-# --- Labs 02, 03, 05 (et suivants) : binaires ELF pré-compilés --------------
+# --- Labs 02, 03, 05, 06 (et suivants) : binaires ELF pré-compilés ----------
 # Contrairement au lab 01 (PE, compilé à l'image), les binaires Linux de ces
 # labs sont déjà suivis par git dans labs/NN-slug/{bin,libs}/ : ils arrivent
 # directement avec le clone du dépôt dans l'espace de travail du Codespace

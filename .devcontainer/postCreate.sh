@@ -52,6 +52,12 @@ verify_bundled_lab 05-buffer-overflow-basic
 # modifications de l'etudiant lors d'un rebuild/pull ulterieur.
 cp -n labs/05-buffer-overflow-basic/exploit_template.py labs/05-buffer-overflow-basic/bin/exploit.py 2>/dev/null
 
+chmod +x labs/06-rop-ret2libc/bin/target 2>/dev/null
+verify_bundled_lab 06-rop-ret2libc
+# Squelette a completer (parties A/B du sujet) : -n pour ne jamais ecraser les
+# modifications de l'etudiant lors d'un rebuild/pull ulterieur.
+cp -n labs/06-rop-ret2libc/exploit_template.py labs/06-rop-ret2libc/bin/exploit.py 2>/dev/null
+
 # Ajouter ici, pour chaque nouveau lab à binaires suivis par git :
 #   chmod +x labs/NN-slug/bin/<binaire> 2>/dev/null
 #   verify_bundled_lab NN-slug
