@@ -10,9 +10,10 @@ Ce dépôt regroupe plusieurs TP indépendants, tous dans le même Codespace :
 | 4 | [`labs/04-uaf-game/`](labs/04-uaf-game) | Use-after-free : réutilisation de chunk | 2 |
 | 5 | [`labs/05-buffer-overflow-basic/`](labs/05-buffer-overflow-basic) | Débordement de pile basique, 32 bits (sans puis avec injection de shellcode) | 2 |
 | 6 | [`labs/06-rop-ret2libc/`](labs/06-rop-ret2libc) | Contourner NX : ret-to-libc et ROP chains, 32 bits | 2 |
+| 7 | [`labs/07-projet-fuzzing-angr/`](labs/07-projet-fuzzing-angr) | Projet : fuzzing (AFL++) et exécution symbolique (angr) | 0 / projet |
 
 D'autres labs pourront s'ajouter au même endroit, numérotés à la suite
-(`labs/07-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
+(`labs/08-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
 en fin de fichier.
 
 ## Démarrer
@@ -163,6 +164,68 @@ gadgets `pop`/`ret`), installé dans le même environnement que `pwntools`.
 compléter (huit cases `TODO 1` à `TODO 8`) : les parties A et B du sujet
 guident son remplissage. Une fois complété, lance-le avec `pwpython
 exploit.py`, depuis `labs/06-rop-ret2libc/bin/`.
+
+## Lab 7 : projet — fuzzing (AFL++) et exécution symbolique (angr)
+
+```
+cd labs/07-projet-fuzzing-angr
+sha256sum -c SHA256SUMS
+```
+
+Sujet : `labs/07-projet-fuzzing-angr/subject.pdf`. Ce lab regroupe les deux
+parties du projet qui se prêtent à un Codespace (la partie protections/ASLR
+du projet reste sur la VM du cours, voir le sujet). Pas de `rendu/` dédié :
+réponds directement dans le document que tu rends pour le projet.
+
+### Fuzzing avec AFL++
+
+`bin/fuzzing/gif2png` est un vrai utilitaire (conversion GIF → PNG), fourni
+tel quel (binaire x86-64 lié statiquement, sans source) : c'est le fichier du
+sujet, déjà téléchargé et vérifié ici plutôt qu'à récupérer toi-même.
+`bin/fuzzing/input/sample.gif` est une entrée de départ (corpus) pour AFL.
+
+```
+cd labs/07-projet-fuzzing-angr/bin/fuzzing
+mkdir -p out
+afl-fuzz -i input -o out -- ./gif2png @@ /tmp/out.png
+```
+
+**Limite connue, lis ceci avant de commencer.** `gif2png` n'a pas de code
+source fourni : il faudrait normalement le mode QEMU d'AFL++ (fuzzing
+« boîte noire », binaire non recompilé) pour obtenir une instrumentation à
+chaque branche. Ce mode a besoin du binaire `afl-qemu-trace`, absent du
+paquet Debian officiel : le `Dockerfile` tente de le compiler depuis les
+sources à la construction de l'image (`qemu_mode/build_qemu_support.sh`
+d'AFL++), mais **cette compilation n'a pas pu être vérifiée** (pas
+d'environnement amd64 disponible au moment d'écrire ce lab). Deux cas :
+
+- `afl-qemu-trace` est présent (`which afl-qemu-trace`) : ajoute `-Q` à la
+  commande `afl-fuzz` ci-dessus pour activer le mode QEMU (instrumentation
+  réelle, bien plus efficace).
+- Absent : la commande ci-dessus fonctionne quand même, mais en fuzzing
+  *non instrumenté* (`afl-fuzz` sans `-Q` ni source recompilée ne suit pas
+  la couverture de code) — plus lent à trouver un crash, mais fonctionnel
+  pour répondre aux questions du sujet. Dans les deux cas, un crash apparaît
+  dans `out/default/crashes/`.
+
+### Exécution symbolique avec angr
+
+`bin/lab01-crackme/crackme0x00` et `bin/lab03-stackovfl/crackme0x00` sont
+les binaires originaux des tutoriels CS6265 (Georgia Tech), les mêmes que
+sur la VM du cours (`~/tuts/lab01/tut01-crackme` et
+`~/tuts/lab03/tut03-stackovfl`), fournis ici tels quels pour travailler
+depuis le Codespace sans s'y connecter. `angr` vit dans son propre
+environnement Python (comme `pwntools` dans `/opt/pwn`, mais séparé : les
+deux ont des contraintes de version différentes) : lance-le avec
+`angr-python`, jamais `python3` seul.
+
+`angr_template.py` est fourni à la racine de ce lab, avec un squelette à
+compléter (trois cases `TODO 1` à `TODO 3`) : trouver automatiquement, par
+exécution symbolique, un mot de passe accepté par
+`bin/lab01-crackme/crackme0x00`. Une fois complété, lance-le avec
+`angr-python angr_exploit.py`, **depuis `labs/07-projet-fuzzing-angr/`**
+(pas depuis `bin/`, contrairement aux autres labs : ce script référence
+plusieurs binaires dans des sous-dossiers différents).
 
 ## Installer et lancer IDA (pour le TP IDA, lab 1)
 

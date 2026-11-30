@@ -58,6 +58,14 @@ verify_bundled_lab 06-rop-ret2libc
 # modifications de l'etudiant lors d'un rebuild/pull ulterieur.
 cp -n labs/06-rop-ret2libc/exploit_template.py labs/06-rop-ret2libc/bin/exploit.py 2>/dev/null
 
+chmod +x labs/07-projet-fuzzing-angr/bin/fuzzing/gif2png 2>/dev/null
+chmod +x labs/07-projet-fuzzing-angr/bin/lab01-crackme/crackme0x00 2>/dev/null
+chmod +x labs/07-projet-fuzzing-angr/bin/lab03-stackovfl/crackme0x00 2>/dev/null
+verify_bundled_lab 07-projet-fuzzing-angr
+# Squelette angr a completer : -n pour ne jamais ecraser les modifications de
+# l'etudiant lors d'un rebuild/pull ulterieur.
+cp -n labs/07-projet-fuzzing-angr/angr_template.py labs/07-projet-fuzzing-angr/angr_exploit.py 2>/dev/null
+
 # Ajouter ici, pour chaque nouveau lab à binaires suivis par git :
 #   chmod +x labs/NN-slug/bin/<binaire> 2>/dev/null
 #   verify_bundled_lab NN-slug

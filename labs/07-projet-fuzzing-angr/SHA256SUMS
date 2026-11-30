@@ -1,0 +1,4 @@
+7fb31fb1d345d993031bcef3ebbb0341fc36343e5f98e27fb2e537b59e9f1c04 *bin/fuzzing/gif2png
+4c5d4ac1cfd1e4a86279cd8d303735d58074c6a8d62f598b58ed491d882b9b60 *bin/fuzzing/input/sample.gif
+81c8afebd8c50a8167e8f9bf8bafb1fad519fc3fd5b2f245deed413211c0440d *bin/lab01-crackme/crackme0x00
+6b3a88518aeae9bc34e17ad3fe13af020d2e780f585aa90fa6c1d0163e68dbd0 *bin/lab03-stackovfl/crackme0x00

@@ -1,8 +1,9 @@
-# Labs du chapitre 1 (« lire et rétro-analyser ») et du chapitre 2
-# (« corruption mémoire »). Chaque lab vit dans labs/NN-slug/ à la racine du
-# dépôt (sujet, binaires/sources fournis) ; les réponses vont dans
-# rendu/NN-slug/. IDA n'est PAS inclus : chaque étudiant l'installe avec sa
-# propre licence (voir ida/README.md).
+# Labs du chapitre 1 (« lire et rétro-analyser »), du chapitre 2
+# (« corruption mémoire ») et du projet (fuzzing, exécution symbolique).
+# Chaque lab vit dans labs/NN-slug/ à la racine du dépôt (sujet,
+# binaires/sources fournis) ; les réponses vont dans rendu/NN-slug/ (sauf le
+# projet, rendu séparément). IDA n'est PAS inclus : chaque étudiant l'installe
+# avec sa propre licence (voir ida/README.md).
 #
 # Pour ajouter un nouveau lab NN-slug, voir "Ajouter un nouveau lab" dans
 # README.md : le cas général (binaires suivis par git) ne touche pas à ce
@@ -133,12 +134,46 @@ RUN dpkg --add-architecture i386 \
         libc6:i386 \
     && rm -rf /var/lib/apt/lists/*
 
-# --- Labs 02, 03, 05, 06 (et suivants) : binaires ELF pré-compilés ----------
+# --- Labs 02, 03, 05, 06, 07 (et suivants) : binaires ELF pré-compilés -----
 # Contrairement au lab 01 (PE, compilé à l'image), les binaires Linux de ces
 # labs sont déjà suivis par git dans labs/NN-slug/{bin,libs}/ : ils arrivent
 # directement avec le clone du dépôt dans l'espace de travail du Codespace
 # (voir postCreateCommand dans devcontainer.json pour le chmod +x et la
 # vérification SHA256SUMS), rien à construire ni à copier dans l'image ici.
+
+# --- Lab 07 (projet) : AFL++ (fuzzing) --------------------------------------
+# Paquet Debian officiel (confirmé disponible sur trixie/amd64) : fournit
+# afl-fuzz, afl-cc, afl-showmap, etc. Le paquet ne fournit PAS afl-qemu-trace
+# (binaire de trace du mode QEMU, nécessaire pour fuzzer un binaire précompilé
+# sans ses sources, cas de labs/07-projet-fuzzing-angr/bin/fuzzing/gif2png) :
+# on tente de le compiler depuis les sources officielles. Ce bloc est
+# volontairement non bloquant (`|| true`) : si la compilation QEMU échoue
+# (réseau, changement en amont...), l'image continue de se construire avec
+# afl-fuzz seul, utilisable en mode non instrumenté (afl-fuzz -n) en repli.
+# Voir labs/07-projet-fuzzing-angr/README.md pour le detail et la verification
+# (non faite ici, faute d'environnement amd64 pour tester cette compilation).
+RUN apt-get update && apt-get install -y --no-install-recommends afl++ \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN ( apt-get update \
+      && apt-get install -y --no-install-recommends git ninja-build pkg-config \
+           libglib2.0-dev libpixman-1-dev python3-setuptools \
+      && git clone --depth 1 https://github.com/AFLplusplus/AFLplusplus /opt/AFLplusplus \
+      && cd /opt/AFLplusplus/qemu_mode \
+      && ./build_qemu_support.sh \
+      && find /opt/AFLplusplus -name 'afl-qemu-trace' -exec install -m 0755 {} /usr/local/bin/ \; \
+      && test -x /usr/local/bin/afl-qemu-trace \
+      && rm -rf /opt/AFLplusplus /var/lib/apt/lists/* \
+    ) || ( rm -rf /opt/AFLplusplus /var/lib/apt/lists/* \
+           && echo "[Dockerfile] AVERTISSEMENT : build du mode QEMU d'AFL++ en echec, afl-fuzz reste disponible sans ce mode (voir labs/07-projet-fuzzing-angr/README.md)" )
+
+# --- Lab 07 (projet) : angr (execution symbolique) --------------------------
+# Environnement Python separe (comme /opt/pwn) : angr a ses propres
+# contraintes de version, a ne pas melanger avec pwntools/ropper.
+RUN python3 -m venv /opt/angr \
+    && /opt/angr/bin/pip install --no-cache-dir angr \
+    && printf '#!/bin/sh\nexec /opt/angr/bin/python3 "$@"\n' > /usr/local/bin/angr-python \
+    && chmod +x /usr/local/bin/angr-python
 
 RUN chown -R etudiant:etudiant /home/etudiant
 
