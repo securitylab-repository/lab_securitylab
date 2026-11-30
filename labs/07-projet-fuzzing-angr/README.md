@@ -35,28 +35,41 @@ du **mode QEMU** d'AFL++ pour instrumenter les branches à l'exécution.
 Le paquet Debian `afl++` (confirmé disponible sur trixie/amd64, voir
 `packages.debian.org/trixie/afl++`) fournit `afl-fuzz`, `afl-cc`, etc.,
 mais **pas** `afl-qemu-trace` (absent de la liste des fichiers du paquet).
-Le `Dockerfile` tente donc de compiler ce mode depuis les sources
-officielles (`AFLplusplus/qemu_mode/build_qemu_support.sh`), dans un bloc
-`RUN` rendu non bloquant (`|| echo ...`) : si cette compilation échoue, le
-reste de l'image se construit quand même, juste sans `afl-qemu-trace`.
+Le `Dockerfile` tente donc de le compiler depuis les sources officielles
+(`AFLplusplus/qemu_mode/build_qemu_support.sh`), dans un bloc `RUN` rendu
+non bloquant (`|| echo ...`) : si cette compilation échoue, le reste de
+l'image se construit quand même, juste sans `afl-qemu-trace`.
 
-**Cette compilation n'a pas pu être testée** : je n'ai pas eu accès à un
-environnement amd64 (Docker fonctionnel) pour construire réellement l'image
-et vérifier que `build_qemu_support.sh` aboutit (c'est une compilation de
-QEMU patché, qui peut échouer pour des raisons variées : dépendances
-manquantes, changement en amont du script, durée de compilation dépassant
-un éventuel timeout CI). À vérifier après le premier `docker build` réel,
-ou au premier Codespace créé à partir de ce template :
+**Premier essai (poussé, puis testé par l'utilisateur) : échec.**
+`which afl-qemu-trace` n'affichait rien une fois le Codespace construit.
+Cause identifiée a posteriori, en lisant le script verbatim : il exige deux
+fichiers précis à la racine du dépôt cloné, avant même de commencer —
+`../config.h` (présent tel quel après un simple `git clone`, c'est un
+fichier statique du dépôt) et `../afl-showmap` (absent après un simple
+clone : c'est un binaire que seul `make` produit). Le premier bloc ne
+faisait qu'un `apt-get install afl++` à côté, sans jamais compiler CE dépôt
+source : `build_qemu_support.sh` s'arrêtait donc immédiatement sur
+`[-] Error: ../afl-showmap not found - compile AFL first!`, un échec
+silencieux pour qui ne lit pas le journal de build (capturé par le `|| ...`
+englobant). Corrigé en ajoutant `make afl-showmap` avant le script QEMU
+(ce seul binaire, pas les cibles agrégées `all`/`source-only` qui tirent
+aussi le mode LLVM, non installé ici).
+
+**Ce deuxième essai n'est pas non plus vérifié par une vraie construction**
+(toujours pas d'environnement amd64/Docker fonctionnel disponible ici) : il
+repose sur une lecture verbatim du script officiel (sanity-check et chemins
+exacts), pas sur un `docker build` réussi. À reconfirmer après un nouveau
+rebuild :
 
 ```
 which afl-qemu-trace   # present si le build a reussi
 ```
 
-Si absent, **repli documenté dans le README principal** : fuzzing non
-instrumenté (`afl-fuzz` sans `-Q`), plus lent mais fonctionnel — `gif2png`
-a des bugs de parsing historiques réels, probablement atteignables même
-sans guidage de couverture sur la durée d'un projet. Si le besoin s'en fait
-sentir, une alternative plus robuste serait de packager un binaire
+Si encore absent, **repli documenté dans le README principal** : fuzzing
+non instrumenté (`afl-fuzz` sans `-Q`), plus lent mais fonctionnel —
+`gif2png` a des bugs de parsing historiques réels, probablement atteignables
+même sans guidage de couverture sur la durée d'un projet. Si le besoin s'en
+fait sentir, une alternative plus robuste serait de packager un binaire
 `afl-qemu-trace` précompilé séparément (non fait ici) ou de documenter une
 compilation manuelle par l'étudiant à l'intérieur du Codespace déjà lancé.
 

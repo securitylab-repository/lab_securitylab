@@ -143,25 +143,44 @@ RUN dpkg --add-architecture i386 \
 
 # --- Lab 07 (projet) : AFL++ (fuzzing) --------------------------------------
 # Paquet Debian officiel (confirmé disponible sur trixie/amd64) : fournit
-# afl-fuzz, afl-cc, afl-showmap, etc. Le paquet ne fournit PAS afl-qemu-trace
-# (binaire de trace du mode QEMU, nécessaire pour fuzzer un binaire précompilé
-# sans ses sources, cas de labs/07-projet-fuzzing-angr/bin/fuzzing/gif2png) :
-# on tente de le compiler depuis les sources officielles. Ce bloc est
-# volontairement non bloquant (`|| true`) : si la compilation QEMU échoue
-# (réseau, changement en amont...), l'image continue de se construire avec
-# afl-fuzz seul, utilisable en mode non instrumenté (afl-fuzz -n) en repli.
-# Voir labs/07-projet-fuzzing-angr/README.md pour le detail et la verification
-# (non faite ici, faute d'environnement amd64 pour tester cette compilation).
+# afl-fuzz, afl-cc, afl-showmap, etc., pour un usage quotidien simple.
 RUN apt-get update && apt-get install -y --no-install-recommends afl++ \
     && rm -rf /var/lib/apt/lists/*
 
+# Le paquet Debian ne fournit PAS afl-qemu-trace (binaire de trace du mode
+# QEMU, nécessaire pour fuzzer un binaire précompilé sans ses sources, cas de
+# labs/07-projet-fuzzing-angr/bin/fuzzing/gif2png) : on le compile depuis les
+# sources officielles. qemu_mode/build_qemu_support.sh exige deux fichiers
+# précis dans le même arbre source, à la racine du dépôt cloné (verifie
+# verbatim dans ce script) :
+#   [ ! -f "../config.h" ]      -> deja present apres le git clone (statique)
+#   [ ! -f "../afl-showmap" ]   -> PAS present apres un simple clone, doit
+#                                  etre compile ; message du script si
+#                                  absent : "compile AFL first!"
+# D'ou le `make afl-showmap` ci-dessous avant le script QEMU : l'etape
+# manquante dans la premiere version de ce bloc (qui ne faisait qu'un
+# `apt-get install afl++` a cote, sans jamais construire CE depot source),
+# et qui expliquait l'echec silencieux (afl-qemu-trace absent apres coup).
+# `make afl-showmap` cible precisement ce seul binaire (pas afl-fuzz/afl-cc,
+# deja fournis par le paquet Debian ci-dessus, ni le mode LLVM, qui a besoin
+# de clang/llvm-dev non installes ici) : plus rapide, moins de risque
+# d'echec que les cibles agregees `all`/`source-only` du Makefile.
+# Ce bloc reste volontairement non bloquant (`|| ...`) : si la compilation
+# échoue malgré tout (réseau, changement en amont...), l'image continue de
+# se construire avec afl-fuzz seul (mode non instrumenté en repli).
+# Voir labs/07-projet-fuzzing-angr/README.md pour le détail.
 RUN ( apt-get update \
-      && apt-get install -y --no-install-recommends git ninja-build pkg-config \
-           libglib2.0-dev libpixman-1-dev python3-setuptools \
+      && apt-get install -y --no-install-recommends \
+           build-essential ca-certificates git pkg-config \
+           python3 python3-dev python3-setuptools \
+           automake flex bison libtool libglib2.0-dev libpixman-1-dev \
+           meson ninja-build \
       && git clone --depth 1 https://github.com/AFLplusplus/AFLplusplus /opt/AFLplusplus \
-      && cd /opt/AFLplusplus/qemu_mode \
-      && ./build_qemu_support.sh \
-      && find /opt/AFLplusplus -name 'afl-qemu-trace' -exec install -m 0755 {} /usr/local/bin/ \; \
+      && cd /opt/AFLplusplus \
+      && make afl-showmap \
+      && cd qemu_mode \
+      && CPU_TARGET=x86_64 ./build_qemu_support.sh \
+      && find /opt/AFLplusplus -maxdepth 1 -name 'afl-qemu-trace' -exec install -m 0755 {} /usr/local/bin/ \; \
       && test -x /usr/local/bin/afl-qemu-trace \
       && rm -rf /opt/AFLplusplus /var/lib/apt/lists/* \
     ) || ( rm -rf /opt/AFLplusplus /var/lib/apt/lists/* \
