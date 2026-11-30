@@ -27,7 +27,7 @@
   "postCreateCommand": "bash .devcontainer/postCreate.sh",
   "customizations": {
     "vscode": {
-      "extensions": ["yzhang.markdown-all-in-one", "tomoki1207.pdf"]
+      "extensions": ["yzhang.markdown-all-in-one", "mathematic.vscode-pdf"]
     }
   }
 }
