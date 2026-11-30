@@ -10,7 +10,7 @@ Ce dépôt regroupe plusieurs TP indépendants, tous dans le même Codespace :
 | 4 | [`labs/04-uaf-game/`](labs/04-uaf-game) | Use-after-free : réutilisation de chunk | 2 |
 | 5 | [`labs/05-buffer-overflow-basic/`](labs/05-buffer-overflow-basic) | Débordement de pile basique, 32 bits (sans puis avec injection de shellcode) | 2 |
 | 6 | [`labs/06-rop-ret2libc/`](labs/06-rop-ret2libc) | Contourner NX : ret-to-libc et ROP chains, 32 bits | 2 |
-| 7 | [`labs/07-projet-fuzzing-angr/`](labs/07-projet-fuzzing-angr) | Projet : fuzzing (AFL++) et exécution symbolique (angr) | 0 / projet |
+| 7 | [`labs/projet_26_27/`](labs/projet_26_27) | Projet : fuzzing (AFL++) et exécution symbolique (angr) | 0 / projet |
 
 D'autres labs pourront s'ajouter au même endroit, numérotés à la suite
 (`labs/08-.../`, etc.) : voir [Ajouter un nouveau lab](#ajouter-un-nouveau-lab)
@@ -168,11 +168,11 @@ exploit.py`, depuis `labs/06-rop-ret2libc/bin/`.
 ## Lab 7 : projet — fuzzing (AFL++) et exécution symbolique (angr)
 
 ```
-cd labs/07-projet-fuzzing-angr
+cd labs/projet_26_27
 sha256sum -c SHA256SUMS
 ```
 
-Sujet : `labs/07-projet-fuzzing-angr/subject.pdf`. Ce lab regroupe les deux
+Sujet : `labs/projet_26_27/subject.pdf`. Ce lab regroupe les deux
 parties du projet qui se prêtent à un Codespace (la partie protections/ASLR
 du projet reste sur la VM du cours, voir le sujet). Pas de `rendu/` dédié :
 réponds directement dans le document que tu rends pour le projet.
@@ -185,7 +185,7 @@ sujet, déjà téléchargé et vérifié ici plutôt qu'à récupérer toi-même
 `bin/fuzzing/input/sample.gif` est une entrée de départ (corpus) pour AFL.
 
 ```
-cd labs/07-projet-fuzzing-angr/bin/fuzzing
+cd labs/projet_26_27/bin/fuzzing
 mkdir -p out
 afl-fuzz -i input -o out -- ./gif2png @@ /tmp/out.png
 ```
@@ -223,7 +223,7 @@ deux ont des contraintes de version différentes) : lance-le avec
 compléter (trois cases `TODO 1` à `TODO 3`) : trouver automatiquement, par
 exécution symbolique, un mot de passe accepté par
 `bin/lab01-crackme/crackme0x00`. Une fois complété, lance-le avec
-`angr-python angr_exploit.py`, **depuis `labs/07-projet-fuzzing-angr/`**
+`angr-python angr_exploit.py`, **depuis `labs/projet_26_27/`**
 (pas depuis `bin/`, contrairement aux autres labs : ce script référence
 plusieurs binaires dans des sous-dossiers différents).
 

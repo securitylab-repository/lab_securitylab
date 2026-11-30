@@ -149,7 +149,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends afl++ \
 
 # Le paquet Debian ne fournit PAS afl-qemu-trace (binaire de trace du mode
 # QEMU, nécessaire pour fuzzer un binaire précompilé sans ses sources, cas de
-# labs/07-projet-fuzzing-angr/bin/fuzzing/gif2png) : on le compile depuis les
+# labs/projet_26_27/bin/fuzzing/gif2png) : on le compile depuis les
 # sources officielles. qemu_mode/build_qemu_support.sh exige deux fichiers
 # précis dans le même arbre source, à la racine du dépôt cloné (verifie
 # verbatim dans ce script) :
@@ -168,7 +168,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends afl++ \
 # Ce bloc reste volontairement non bloquant (`|| ...`) : si la compilation
 # échoue malgré tout (réseau, changement en amont...), l'image continue de
 # se construire avec afl-fuzz seul (mode non instrumenté en repli).
-# Voir labs/07-projet-fuzzing-angr/README.md pour le détail.
+# Voir labs/projet_26_27/README.md pour le détail.
 RUN ( apt-get update \
       && apt-get install -y --no-install-recommends \
            build-essential ca-certificates git pkg-config \
@@ -184,7 +184,7 @@ RUN ( apt-get update \
       && test -x /usr/local/bin/afl-qemu-trace \
       && rm -rf /opt/AFLplusplus /var/lib/apt/lists/* \
     ) || ( rm -rf /opt/AFLplusplus /var/lib/apt/lists/* \
-           && echo "[Dockerfile] AVERTISSEMENT : build du mode QEMU d'AFL++ en echec, afl-fuzz reste disponible sans ce mode (voir labs/07-projet-fuzzing-angr/README.md)" )
+           && echo "[Dockerfile] AVERTISSEMENT : build du mode QEMU d'AFL++ en echec, afl-fuzz reste disponible sans ce mode (voir labs/projet_26_27/README.md)" )
 
 # --- Lab 07 (projet) : angr (execution symbolique) --------------------------
 # Environnement Python separe (comme /opt/pwn) : angr a ses propres
